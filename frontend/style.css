@@ -202,13 +202,14 @@ body{
 }
 .button-group .btn-primary:hover{
     background: #ffe3a3;
-    box-shadow: 0, 10px 30px rgba(246, 216, 143, .28);
+    box-shadow: 0 10px 30px rgba(246, 216, 143, .28);
 }
 .button-group .btn-secondary{
     background: transparent;
-    border-color: #3a3a3a
-    color: #fff;
+    border-color: #3a3a3a;
+    color: #ffffff;
 }
+
 .button-group .btn-secondary:hover{
     background: #111;
     border-color: #3a3a3a;

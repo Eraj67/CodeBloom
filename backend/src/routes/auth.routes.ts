@@ -88,4 +88,17 @@ router.get("/verify-email", async (req, res, next) => {
   }
 });
 
+router.post("/resend-verification", async (req, res, next) => {
+    try {
+        await authService.resendVerificationEmail(req.body.email);
+
+        res.json({
+            message: "Verification email sent."
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
 export default router;

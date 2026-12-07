@@ -18,7 +18,7 @@ const resend = env.RESEND_API_KEY
   }
 
   const verificationUrl =
-    `${env.FRONTEND_URL}/verify-email?token=${token}`;
+  `${env.FRONTEND_URL}/verify-email.html?token=${token}`;
 
   const { error } = await resend.emails.send({
     from: "CodeBloom <onboarding@resend.dev>",

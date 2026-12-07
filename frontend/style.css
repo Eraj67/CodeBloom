@@ -206,7 +206,7 @@ body{
 }
 .button-group .btn-secondary{
     background: transparent;
-    border-color: #3a3a3a
+    border-color: #3a3a3a;
     color: #fff;
 }
 .button-group .btn-secondary:hover{
@@ -1594,6 +1594,74 @@ input[name="website"]{
     }
 }
 
+/* ==========================
+   VERIFY EMAIL PAGE
+========================== */
+
+.verification-section {
+    min-height: 70vh;
+}
+
+.verification-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.verification-section .dashboard-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.verification-card {
+    text-align: center;
+}
+
+#verification-title {
+    color: #f6d88f;
+    margin-bottom: 16px;
+}
+
+#status-message {
+    color: #b8b8b8;
+    font-size: 18px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+}
+
+#success-actions {
+    margin-top: 24px;
+}
+
+#success-actions .quick-action-btn {
+    max-width: 250px;
+    margin: 0 auto;
+}
+
+.verification-input {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #333;
+    background: #1a1a1a;
+    color: white;
+}
+
+.verification-input:focus {
+    outline: none;
+    border-color: #f6d88f;
+}
+
+#verification-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#verification-actions .quick-action-btn {
+    width: 100%;
+}
+
 /* =========================
    LESSON CONTENT
 ========================= */
@@ -1704,3 +1772,4 @@ input[name="website"]{
     border-radius: 8px;
     margin: 20px 0;
 }
+

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Email Verification - CodeBloom</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+
+    <link rel="icon" type="image/png" href="logo.png">
+</head>
+
+<body>
+
+    <!-- Shared Header -->
+    <div id="site-header"></div>
+
+    <section class="dashboard-section verification-section">
+
+        <div class="dashboard-container">
+
+            <div class="verification-wrapper">
+
+                <div class="dashboard-header">
+                    <h1>Email Verification</h1>
+                    <p class="dashboard-subtitle">
+                        Confirming your CodeBloom account
+                    </p>
+                </div>
+
+                <div class="dashboard-card verification-card">
+
+                    <h2 id="verification-title">
+                        📧 Check Your Email
+                    </h2>
+
+                    <p id="status-message">
+                         We've sent a verification email to your inbox.
+                         Click the link in that email to verify your account.
+                    </p>
+                    <div id="success-actions" style="display:none;">
+                        <a href="dashboard.html" class="quick-action-btn">
+                            <i class="ti ti-layout-dashboard"></i>
+                            <span>Continue To Dashboard</span>
+                        </a>
+                    </div>
+
+                    <div id="verification-actions" style="display:none;">
+
+                        <input
+                            type="email"
+                            id="resend-email"
+                            placeholder="Enter the email address used to sign up"
+                            class="verification-input">
+
+                        <button
+                            id="resend-verification-btn"
+                            class="quick-action-btn">
+
+                            <i class="ti ti-mail-forward"></i>
+                            <span>Resend Verification Email</span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Shared Footer -->
+    <div id="site-footer"></div>
+
+    <script src="footer.js"></script>
+    <script src="header.js"></script>
+    <script src="config.js"></script>
+    <script src="verify-email.js"></script>
+
+</body>
+
+</html>

@@ -1,4 +1,4 @@
-const API_BASE = window.CODEBLOOM_CONFIG.API_BASE;
+const AUTH_FORM_API_BASE = window.CODEBLOOM_CONFIG.API_BASE;
 
 document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -8,7 +8,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     };
 
     try {
-        const response = await fetch(`${API_BASE}/auth/login`, {
+        const response = await fetch(`${AUTH_FORM_API_BASE}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -41,15 +41,17 @@ document.getElementById('signup-form').addEventListener('submit', async (e) => {
     };
 
     try {
-        const response = await fetch(`${API_BASE}/auth/signup`, {
+        const response = await fetch(`${AUTH_FORM_API_BASE}/auth/signup`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify(formData)
         });
 
-        if (response.ok) {
-            window.location.href = '../dashboard.html';
+       if (response.ok) {
+
+            window.location.href = '../verify-email.html';
+
         } else {
             const data = await response.json();
             alert(data.error || 'Sign up failed. Please try again.');

@@ -1,4 +1,4 @@
-const API_BASE = window.CODEBLOOM_CONFIG.API_BASE;
+const AUTH_API_BASE = window.CODEBLOOM_CONFIG.API_BASE;
 
 const auth = {
   user: null,
@@ -6,7 +6,7 @@ const auth = {
 
   async init() {
     try {
-      const response = await fetch(`${API_BASE}/auth/me`, {
+      const response = await fetch(`${AUTH_API_BASE}/auth/me`, {
         credentials: "include",
       });
 
@@ -116,7 +116,7 @@ const auth = {
 
   async logout() {
     try {
-      await fetch(`${API_BASE}/auth/logout`, {
+      await fetch(`${AUTH_API_BASE}/auth/logout`, {
         method: "POST",
         credentials: "include",
       });

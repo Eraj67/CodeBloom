@@ -168,3 +168,51 @@ export async function changePassword(userId: string, input: ChangePasswordInput)
     data: { passwordHash: newPasswordHash, tokenVersion: { increment: 1 } },
   });
 }
+
+export async function resendVerificationEmail(email: string) {
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const user = await prisma.user.findUnique({
+    where: {
+      email: normalizedEmail,
+    },
+  });
+
+  if (!user) {
+    throw new AppError(404, "User not found");
+  }
+
+  if (user.emailVerified) {
+    throw new AppError(400, "Email already verified");
+  }
+
+  await prisma.emailVerificationToken.deleteMany({
+    where: {
+      userId: user.id,
+    },
+  });
+
+  const verificationToken = crypto.randomBytes(32).toString("hex");
+
+  const expiresAt = new Date(
+    Date.now() + 24 * 60 * 60 * 1000
+  );
+
+  await prisma.emailVerificationToken.create({
+    data: {
+      userId: user.id,
+      token: verificationToken,
+      expiresAt,
+    },
+  });
+
+  await sendVerificationEmail(
+    user.email,
+    verificationToken
+  );
+
+  return {
+    message: "Verification email sent successfully",
+  };
+}

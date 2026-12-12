@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz — CodeBloom</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../ui-improvements.css">
+  <link rel="stylesheet" href="../animations/animations.css">
+  <link rel="stylesheet" href="quiz.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <link rel="icon" type="image/png" href="../logo.png">
+</head>
+<body class="no-search">
+  <!-- Shared header (edit it in header.js) -->
+  <div id="site-header"></div>
+
+  <main class="quiz-page" id="quiz-page">
+    <div class="quiz-atmosphere" aria-hidden="true"></div>
+    <div id="quiz-state" class="quiz-state" aria-live="polite">
+      <div class="quiz-loading card">
+        <span class="quiz-loading-dot"></span>
+        <p>Loading quiz...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared footer (edit it in footer.js) -->
+  <div id="site-footer"></div>
+
+  <!-- Shared site scripts -->
+  <script src="../header.js"></script>
+  <script src="../footer.js"></script>
+  <script src="../config.js"></script>
+  <script src="../auth.js"></script>
+  <script src="../animations/animations.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>

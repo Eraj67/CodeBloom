@@ -1190,6 +1190,16 @@ input[name="website"]{
     color: #888;
 }
 
+.section-header h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: #f6d88f;
+}
+
+.certificate-section {
+    margin-bottom: 28px;
+}
+
 .profile-bio-section {
     margin-bottom: 40px;
     padding-bottom: 30px;

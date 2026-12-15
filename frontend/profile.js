@@ -218,3 +218,65 @@ async function changePassword() {
     alert(error.message || "Failed to change password");
   }
 }
+
+// Certificate library
+async function loadCertificates() {
+  try {
+    const response = await fetch(`${API_BASE}/profile/certificates`, {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to load certificates");
+    }
+
+    const certificates = await response.json();
+    displayCertificates(certificates);
+
+  } catch (error) {
+    console.error("Error loading certificates:", error);
+    alert("Failed to load certificates");
+  }
+}
+
+function displayCertificates(certificates) {
+  const Container = document.getElementById("certificate-list");
+  const certificateCount = document.querySelector(".certificate-count");
+  const viewAll = document.getElementById("view-all-certificates");
+
+  if (!Container) return;
+
+  certificateCount.textContent = `${certificates.length} Certificates`;
+
+  if (certificates.length === 0) {
+    Container.innerHTML = `
+      <div class="stat-card">
+        <i class="ti ti-award"></i>
+        <div class="stat-info">
+          <h3 class="stat-value">No certificates yet</h3>
+          <p class="stat-label">
+            Complete a course and pass its final quiz to earn your first certificate.
+          </p>
+        </div>
+      </div>
+    `;
+
+    if (viewAll) viewAll.style.display = "none";
+    return;
+  }
+
+  const visibleCertificates = certificates.slice(0, 6);
+
+  Container.innerHTML = visibleCertificates.map(cert => `
+    <div class="certificate-card">
+      <h3>${cert.courseName}</h3>
+      <p>Earned: ${cert.dateEarned}</p>
+      <a href="${cert.viewUrl}" target="_blank">View</a>
+      <a href="${cert.downloadUrl}" download>Download</a>
+    </div>
+  `).join("");
+
+  if (viewAll) {
+    viewAll.style.display = certificates.length > 6 ? "block" : "none";
+  }
+}

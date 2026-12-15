@@ -202,13 +202,14 @@ body{
 }
 .button-group .btn-primary:hover{
     background: #ffe3a3;
-    box-shadow: 0, 10px 30px rgba(246, 216, 143, .28);
+    box-shadow: 0 10px 30px rgba(246, 216, 143, .28);
 }
 .button-group .btn-secondary{
     background: transparent;
     border-color: #3a3a3a;
-    color: #fff;
+    color: #ffffff;
 }
+
 .button-group .btn-secondary:hover{
     background: #111;
     border-color: #3a3a3a;
@@ -1187,6 +1188,16 @@ input[name="website"]{
 .stat-label {
     font-size: 13px;
     color: #888;
+}
+
+.section-header h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: #f6d88f;
+}
+
+.certificate-section {
+    margin-bottom: 28px;
 }
 
 .profile-bio-section {

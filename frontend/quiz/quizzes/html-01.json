@@ -5,42 +5,42 @@
   "passMark": 80,
   "maxAttempts": 3,
   "exitUrl": "../courses/coursespage/htmlcourse.html",
-  "nextUrl": "../courses/courseslesson/html-lesssons/lesson2.html",
+  "nextUrl": "../courses/courseslesson/html-lessons/lesson2.html",
   "questions": [
     {
       "question": "What does HTML stand for?",
-      "options": ["HyperText Markup Language", "HighText Machine Language", "Hyperlink Text Management Language", "Home Tool Markup Language"],
-      "answer": 0,
+      "options": ["HighText Machine Language", "HyperText Markup Language", "Hyperlink Text Management Language", "Home Tool Markup Language"],
+      "answer": 1,
       "explanation": "The lesson defines HTML as HyperText Markup Language."
     },
     {
       "question": "What is the main purpose of HTML?",
-      "options": ["To structure web page content", "To add animation", "To store passwords", "To run a database"],
-      "answer": 0,
+      "options": ["To add animation", "To store passwords", "To structure web page content", "To run a database"],
+      "answer": 2,
       "explanation": "In the lesson, HTML is the structure, while CSS handles appearance and JavaScript handles behavior."
     },
     {
       "question": "What are the three main parts of the element `<p>Hello!</p>`?",
-      "options": ["Opening tag, content, closing tag", "Selector, property, value", "Head, title, body", "Text, image, link"],
-      "answer": 0,
+      "options": ["Selector, property, value", "Head, title, body", "Text, image, link", "Opening tag, content, closing tag"],
+      "answer": 3,
       "explanation": "An HTML element consists of an opening tag, content, and a closing tag."
     },
     {
       "question": "What is missing in `<p>I am learning HTML.`?",
-      "options": ["A closing tag", "An opening tag", "A heading", "A title"],
-      "answer": 0,
+      "options": ["An opening tag", "A heading", "A closing tag", "A title"],
+      "answer": 2,
       "explanation": "The paragraph needs `</p>` as its closing tag."
     },
     {
       "question": "Which element is used for a paragraph?",
-      "options": ["`<p>`", "`<h1>`", "`<body>`", "`<title>`"],
-      "answer": 0,
+      "options": ["`<h1>`", "`<p>`", "`<body>`", "`<title>`"],
+      "answer": 1,
       "explanation": "The lesson uses `<p>` for paragraphs."
     },
     {
       "question": "Which element contains visible page content?",
-      "options": ["`<body>`", "`<head>`", "`<title>`", "`<html>`"],
-      "answer": 0,
+      "options": ["`<head>`", "`<title>`", "`<html>`", "`<body>`"],
+      "answer": 3,
       "explanation": "The lesson says the `<body>` contains content that appears on the page."
     },
     {
@@ -51,14 +51,14 @@
     },
     {
       "question": "Which tag contains information that is not normally shown as main page content?",
-      "options": ["`<head>`", "`<body>`", "`<h1>`", "`<p>`"],
-      "answer": 0,
+      "options": ["`<body>`", "`<head>`", "`<h1>`", "`<p>`"],
+      "answer": 1,
       "explanation": "The lesson places information such as the page title in `<head>`."
     },
     {
       "question": "How many heading levels does HTML give you?",
-      "options": ["Six", "Three", "Four", "Twelve"],
-      "answer": 0,
+      "options": ["Three", "Four", "Six", "Twelve"],
+      "answer": 2,
       "explanation": "The lesson shows heading levels `<h1>` through `<h6>`."
     },
     {

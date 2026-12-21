@@ -21,19 +21,28 @@
     stateRoot.append(card);
   }
 
+  // fallback value if a quiz link is missing or not allowed
+  const FALLBACK_URL = "../courses.html";
+
+  // Quiz links and imagesstay inside CodeBloom
+  function resolveSameOriginUrl(url) {
+    if (typeof url !== "string" || !url.trim()) return null;
+    try {
+      const parsedUrl = new URL(url.trim(), window.location.href);
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) return null;
+      if (parsedUrl.origin !== window.location.origin) return null;
+      return parsedUrl.href;
+    } catch (error) {
+      return null;
+    }
+  }
+
   function escapeSafeUrl(url, fallback) {
-    if (typeof url !== "string" || !url.trim()) return fallback;
-    const value = url.trim();
-    if (/^(javascript|data|vbscript):/i.test(value)) return fallback;
-    return value;
+    return resolveSameOriginUrl(url) || fallback;
   }
 
   function safeImageUrl(src) {
-    if (typeof src !== "string") return "";
-    const value = src.trim();
-    if (/^(javascript|data|vbscript):/i.test(value)) return "";
-    if (/^(https?:)?\/\//i.test(value)) return value;
-    return new URL(value, document.baseURI).href;
+    return resolveSameOriginUrl(src) || "";
   }
 
   function textWithCode(text) {
@@ -64,6 +73,8 @@
     if (!Number.isFinite(data.passMark) || data.passMark < 0 || data.passMark > 100) problems.push("passMark must be a percent from 0 to 100.");
     if (!Number.isInteger(data.maxAttempts) || data.maxAttempts < 0) problems.push("maxAttempts must be 0 or a positive whole number.");
     if (typeof data.exitUrl !== "string" || !data.exitUrl.trim()) problems.push("exitUrl is missing.");
+    else if (!resolveSameOriginUrl(data.exitUrl)) problems.push('exitUrl must be a link to a CodeBloom page, for example "../courses.html".');
+    if (data.nextUrl !== undefined && data.nextUrl !== "" && !resolveSameOriginUrl(data.nextUrl)) problems.push("nextUrl must be empty or a link to a CodeBloom page.");
     if (!Array.isArray(data.questions) || data.questions.length < 1) problems.push("The quiz needs at least one question.");
 
     if (Array.isArray(data.questions)) {
@@ -88,6 +99,7 @@
         if (question.image !== undefined) {
           if (!question.image || typeof question.image !== "object") problems.push(`Question ${number}: image must be an object.`);
           else if (typeof question.image.src !== "string" || !question.image.src.trim()) problems.push(`Question ${number}: image src is missing.`);
+          else if (!resolveSameOriginUrl(question.image.src)) problems.push(`Question ${number}: image src must be a picture on this site, for example "images/pic.png".`);
           else if (typeof question.image.alt !== "string" || !question.image.alt.trim()) problems.push(`Question ${number}: image alt text is required.`);
         }
       });
@@ -141,6 +153,10 @@
     };
   }
 
+  // NOTE: frontend-only. Progress, attempts and results live in localStorage, which a
+  // student can edit or clear. They are for practice and are NOT authoritative.
+  // Do not use them for certificates, verified course completion or restricted
+  // assessments. See README.md ("Limitations") for what the backend must do first.
   function loadProgress() {
     storageKey = `codebloom.quiz.${quiz.id}`;
     const saved = getStorage(storageKey);
@@ -189,7 +205,7 @@
     if (backUrl) {
       const link = document.createElement("a");
       link.className = "quiz-button quiz-button-primary";
-      link.href = escapeSafeUrl(backUrl, "../courses.html");
+      link.href = escapeSafeUrl(backUrl, FALLBACK_URL);
       link.textContent = "Back to courses";
       card.append(link);
     }
@@ -199,7 +215,7 @@
   async function loadQuiz() {
     loadingScreen();
     if (!quizId) {
-      showMessage("Choose a quiz from your course", "Select a lesson and start its quiz.", null, "../courses.html");
+      showMessage("Choose a quiz from your course", "Select a lesson and start its quiz.", null, FALLBACK_URL);
       return;
     }
     try {
@@ -208,19 +224,21 @@
       const data = await response.json();
       const problems = validateQuiz(data, quizId);
       if (problems.length) {
-        showMessage("This quiz could not be loaded", "Please fix the following JSON problems:", problems, "../courses.html");
+        showMessage("This quiz could not be loaded", "Please fix the following JSON problems:", problems, FALLBACK_URL);
         return;
       }
       quiz = data;
       loadProgress();
       const attemptsExhausted = quiz.maxAttempts > 0 && progress.attempts >= quiz.maxAttempts && !progress.passed;
-      if (progress.passed || attemptsExhausted) {
+      // Show the saved results only if a run has finished. A practice run that is
+      // still in progress (lastResult is null) carries on where the student left off.
+      if (progress.lastResult && (progress.passed || attemptsExhausted)) {
         showResults(false);
       } else {
         renderQuestion(progress.currentIndex, "none");
       }
     } catch (error) {
-      showMessage("Quiz not found", "This quiz is missing or could not be read. Check the quiz id and JSON file.", null, "../courses.html");
+      showMessage("Quiz not found", "This quiz is missing or could not be read. Check the quiz id and JSON file.", null, FALLBACK_URL);
     }
   }
 
@@ -314,7 +332,7 @@
     label.textContent = quiz.label;
     titleWrap.append(course, label);
 
-    const exitUrl = escapeSafeUrl(quiz.exitUrl, "../courses.html");
+    const exitUrl = escapeSafeUrl(quiz.exitUrl, FALLBACK_URL);
     const exit = document.createElement("a");
     exit.className = "quiz-exit";
     exit.href = exitUrl;
@@ -465,6 +483,8 @@
     }
   }
 
+  // NOTE: the score is calculated here in the browser and attempt limits are enforced
+  // here too, so both are for practice only (see the note above loadProgress and README.md).
   function finishQuiz() {
     let correctCount = 0;
     quiz.questions.forEach((question, index) => {
@@ -618,7 +638,7 @@
       actions.append(retry);
     }
 
-    const backUrl = escapeSafeUrl(quiz.exitUrl, "../courses.html");
+    const backUrl = escapeSafeUrl(quiz.exitUrl, FALLBACK_URL);
     const back = document.createElement("a");
     back.className = "quiz-button";
     back.href = backUrl;
@@ -702,6 +722,7 @@
 
   document.addEventListener("keydown", (event) => {
     if (!quiz) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     const activeTag = document.activeElement && document.activeElement.tagName;
     if (activeTag === "INPUT" && document.activeElement.type === "text") return;
 

@@ -218,3 +218,142 @@ async function changePassword() {
     alert(error.message || "Failed to change password");
   }
 }
+
+
+// ==========================================
+// CERTIFICATE LIBRARY
+// ==========================================
+
+// Load certificates from the backend
+async function loadCertificates() {
+    try {
+        const response = await fetch(`${API_BASE}/profile/certificates`, {
+            credentials: "include",
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to load certificates");
+        }
+
+        const certificates = await response.json();
+
+        displayCertificates(certificates);
+
+    } catch (error) {
+        console.error("Error loading certificates:", error);
+
+        const container = document.getElementById("certificate-list");
+
+        if (container) {
+            container.textContent =
+                "Unable to load certificates. Please try again.";
+        }
+    }
+}
+
+
+// Create a safe certificate link
+function createSafeLink(url, text, download = false) {
+    if (typeof url !== "string" || !url.trim()) {
+        return null;
+    }
+
+    try {
+        const parsedUrl = new URL(url, window.location.origin);
+
+        // Allow only HTTP and HTTPS protocols
+        if (!["https:", "http:"].includes(parsedUrl.protocol)) {
+            return null;
+        }
+
+        // Restrict links to approved application origins
+        const allowedOrigins = [
+            window.location.origin,
+            new URL(API_BASE, window.location.origin).origin
+        ];
+
+        if (!allowedOrigins.includes(parsedUrl.origin)) {
+            return null;
+        }
+
+        // Create link safely
+        const link = document.createElement("a");
+        link.href = parsedUrl.href;
+        link.textContent = text;
+
+        if (download) {
+            link.download = "";
+        } else {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+        }
+
+        return link;
+
+    } catch (error) {
+        console.error("Invalid certificate URL:", error);
+        return null;
+    }
+}
+
+
+// Display certificates on the profile
+function displayCertificates(certificates) {
+    const container = document.getElementById("certificate-list");
+
+    if (!container) return;
+
+    // Clear previous certificates
+    container.replaceChildren();
+
+    // Handle invalid or empty certificate data
+    if (!Array.isArray(certificates) || certificates.length === 0) {
+        container.textContent = "No certificates yet.";
+        return;
+    }
+
+    // Display a maximum of six certificates
+    const visibleCertificates = certificates.slice(0, 6);
+
+    visibleCertificates.forEach(cert => {
+
+        // Skip invalid certificate entries
+        if (!cert || typeof cert !== "object" || Array.isArray(cert)) {
+            return;
+        }
+
+        // Create certificate card
+        const card = document.createElement("div");
+        card.className = "certificate-card";
+
+        // Certificate title
+        const title = document.createElement("h3");
+        title.textContent = cert.courseName || "Untitled Certificate";
+
+        // Certificate date
+        const date = document.createElement("p");
+        date.textContent =
+            `Earned: ${cert.dateEarned || "Date unavailable"}`;
+
+        // Add title and date to card
+        card.append(title, date);
+
+        // Create View link
+        const viewLink = createSafeLink(cert.viewUrl, "View");
+
+        // Create Download link
+        const downloadLink = createSafeLink(
+            cert.downloadUrl,
+            "Download",
+            true
+        );
+
+        // Add links only when URLs are valid
+        if (viewLink) card.appendChild(viewLink);
+
+        if (downloadLink) card.appendChild(downloadLink);
+
+        // Add certificate card to container
+        container.appendChild(card);
+    });
+}

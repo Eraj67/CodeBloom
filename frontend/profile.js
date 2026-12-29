@@ -302,25 +302,40 @@ function displayCertificates(certificates) {
     const container = document.getElementById("certificate-list");
 
     if (!container) return;
+    
+    // Update certificate counter
+    const counter = document.getElementById("certificate-count");
+    const validCertificates = Array.isArray(certificates)
+      ? certificates.filter(cert =>
+        cert && typeof cert === "object" && !Array.isArray(cert)
+        )
+        :[];
 
+    if (counter) {
+        counter.textContent = `${validCertificates.length} ${
+        validCertificates.length === 1 ? "Certificate" : "Certificates"
+      }`;
+    }
+
+    // Show View All link only when there are more than six certificates
+    const viewAllLink = document.getElementById("view-all-certificates");
+
+    if (viewAllLink) {
+        viewAllLink.hidden = validCertificates.length <= 6;
+   }
     // Clear previous certificates
     container.replaceChildren();
 
     // Handle invalid or empty certificate data
-    if (!Array.isArray(certificates) || certificates.length === 0) {
+    if (validCertificates.length === 0) {
         container.textContent = "No certificates yet.";
         return;
     }
 
     // Display a maximum of six certificates
-    const visibleCertificates = certificates.slice(0, 6);
+    const visibleCertificates = validCertificates.slice(0, 6);
 
     visibleCertificates.forEach(cert => {
-
-        // Skip invalid certificate entries
-        if (!cert || typeof cert !== "object" || Array.isArray(cert)) {
-            return;
-        }
 
         // Create certificate card
         const card = document.createElement("div");

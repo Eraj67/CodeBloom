@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Prisma } from "@prisma/client";
 
 vi.mock("../../src/lib/prisma", () => ({
     prisma: {
@@ -63,4 +64,29 @@ describe("issueCertificate", () => {
         expect(result).toEqual(testCertificate);
         expect(prisma.certificate.create).not.toHaveBeenCalled();
     });
+
+    it("returns the existing certificate after a P2002 error", async () => {
+        vi.mocked(prisma.certificate.findUnique)
+            .mockResolvedValueOnce(null)
+            .mockResolvedValueOnce(testCertificate);
+
+        const duplicateError = new Prisma.PrismaClientKnownRequestError(
+            "Unique constraint failed",
+            {
+                code: "P2002",
+                clientVersion: "6.19.3",
+            }
+        );
+
+        vi.mocked(prisma.certificate.create).mockRejectedValue(
+            duplicateError
+        );
+
+        const result = await issueCertificate("user-1", "html");
+
+        expect(result).toEqual(testCertificate);
+        expect(prisma.certificate.findUnique).toHaveBeenCalledTimes(2);
+        expect(prisma.certificate.create).toHaveBeenCalledTimes(1);
+    });
+
 });

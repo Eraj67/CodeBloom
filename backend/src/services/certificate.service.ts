@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { Prisma } from "@prisma/client";
 
 export async function getUserCertificates(userId: string) {
     const certificates = await prisma.certificate.findMany({
@@ -27,23 +28,42 @@ export async function issueCertificate(
     userId: string,
     courseId: string
 ) {
-    const existing = await prisma.certificate.findUnique({
-        where: {
-            userId_courseId: {
-                userId,
-                courseId,
-            },
+    const where = {
+        userId_courseId: {
+            userId,
+            courseId,
         },
+    };
+
+    const existing = await prisma.certificate.findUnique({
+        where,
     });
 
     if (existing) {
         return existing;
     }
 
-    return prisma.certificate.create({
-        data: {
-            userId,
-            courseId,
-        },
-    });
+    try {
+        return await prisma.certificate.create({
+            data: {
+                userId,
+                courseId,
+            },
+        });
+    } catch (error) {
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2002"
+        ) {
+            const certificate = await prisma.certificate.findUnique({
+                where,
+            });
+
+            if (certificate) {
+                return certificate;
+            }
+        }
+
+        throw error;
+    }
 }

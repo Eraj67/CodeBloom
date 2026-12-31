@@ -23,3 +23,27 @@ export async function getUserCertificates(userId: string) {
         dateEarned: certificate.issuedAt.toISOString(),
     }));
 }
+export async function issueCertificate(
+    userId: string,
+    courseId: string
+) {
+    const existing = await prisma.certificate.findUnique({
+        where: {
+            userId_courseId: {
+                userId,
+                courseId,
+            },
+        },
+    });
+
+    if (existing) {
+        return existing;
+    }
+
+    return prisma.certificate.create({
+        data: {
+            userId,
+            courseId,
+        },
+    });
+}

@@ -19,6 +19,7 @@ model User {
   profile         Profile?
   progress        UserProgress[]
   emailTokens     EmailVerificationToken[]
+  certificates Certificate[]
 }
 
 model EmailVerificationToken {
@@ -49,6 +50,7 @@ model Course {
   totalLessons  Int      @default(0)
   order         Int      @default(0)
   lessons       Lesson[]
+  certificates Certificate[]
 }
 
 model Lesson {
@@ -94,4 +96,18 @@ model ContactMessage {
   subject   String
   message   String
   createdAt DateTime @default(now())
+}
+
+model Certificate {
+  id               String   @id @default(cuid())
+  userId           String
+  courseId         String
+  issuedAt         DateTime @default(now())
+  verificationCode String   @unique @default(cuid())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, courseId])
+  @@index([userId])
 }

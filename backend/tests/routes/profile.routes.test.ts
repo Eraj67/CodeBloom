@@ -8,6 +8,7 @@ vi.mock("../../src/lib/prisma", () => {
   const prisma = {
     user: { findUnique: vi.fn() },
     profile: { findUnique: vi.fn(), update: vi.fn() },
+    certificate: { findMany: vi.fn() },
     $connect: vi.fn(),
     $disconnect: vi.fn(),
   };
@@ -107,10 +108,17 @@ describe("POST /api/profile/avatar", () => {
 
   it("uploads a valid image and serves it from the API origin", async () => {
     vi.mocked(prisma.profile.findUnique).mockResolvedValue({ ...profile, avatarUrl: null } as any);
-    vi.mocked(prisma.profile.update).mockImplementation(async (_args: any) => {
-      const filename = path.basename((_args.data as any).avatarUrl);
-      createdFiles.push(path.join(process.cwd(), "uploads", "avatars", filename));
-      return { ...profile, avatarUrl: (_args.data as any).avatarUrl } as any;
+    vi.mocked(prisma.profile.update).mockImplementation((args: any) => {
+      const filename = path.basename(args.data.avatarUrl);
+
+      createdFiles.push(
+        path.join(process.cwd(), "uploads", "avatars", filename)
+      );
+
+      return Promise.resolve({
+        ...profile,
+        avatarUrl: args.data.avatarUrl,
+      }) as any;
     });
 
     const png = Buffer.from("89504e470d0a1a0a", "hex");
@@ -122,5 +130,58 @@ describe("POST /api/profile/avatar", () => {
     expect(res.status).toBe(200);
     expect(res.body.profile.avatarUrl).toMatch(/http:\/\/127\.0\.0\.1:\d+\/uploads\/avatars\//);
     expect(prisma.profile.update).toHaveBeenCalled();
+  });
+});
+
+describe("GET /api/profile/certificates", () => {
+  it("returns 401 without authentication", async () => {
+    const res = await request(app).get("/api/profile/certificates");
+
+    expect(res.status).toBe(401);
+    expect(prisma.certificate.findMany).not.toHaveBeenCalled();
+  });
+
+  it("returns certificates for the authenticated user", async () => {
+    vi.mocked(prisma.certificate.findMany).mockResolvedValue([
+      {
+        id: "cert-1",
+        userId: "user-1",
+        courseId: "html",
+        issuedAt: new Date("2026-12-01"),
+        course: {
+          title: "HTML Fundamentals",
+        },
+      },
+    ] as any);
+
+    const res = await request(app)
+      .get("/api/profile/certificates")
+      .set(withAuth());
+
+    expect(res.status).toBe(200);
+
+    expect(res.body).toEqual([
+      {
+        id: "cert-1",
+        courseName: "HTML Fundamentals",
+        dateEarned: "2026-12-01T00:00:00.000Z",
+      },
+    ]);
+
+    expect(prisma.certificate.findMany).toHaveBeenCalledWith({
+      where: {
+        userId: "user-1",
+      },
+      include: {
+        course: {
+          select: {
+            title: true,
+          },
+        },
+      },
+      orderBy: {
+        issuedAt: "desc",
+      },
+    });
   });
 });
